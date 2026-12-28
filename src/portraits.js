@@ -1,4 +1,4 @@
-// 프로필 사진(위키미디어 공용). 출처와 라이선스는 credits.html 과 index.html 하단에 있다.
+// 프로필 사진(위키미디어 공용, 일부는 CC BY로 공개된 YouTube 영상 캡처). 출처와 라이선스는 credits.html 과 index.html 하단에 있다.
 export const portraits = {
   "NCT WISH/시온": "photos/시온.webp",
   "NCT WISH/리쿠": "photos/리쿠.webp",
@@ -380,4 +380,13 @@ export const portraits = {
   "캣츠아이/소피아": "photos/Q124692753.webp",
   "피프티피프티/하나": "photos/Q129548220.webp",
   "미야오/가원": "photos/Q-meovv-gawon.webp",
+  "미야오/수인": "photos/Q-meovv-sooin.webp",
+  "미야오/나린": "photos/Q-meovv-narin.webp",
+  "이즈나/방지민": "photos/Q-izna-jeemin.webp",
+  "이즈나/유사랑": "photos/Q-izna-sarang.webp",
+  "더보이즈/상연": "photos/Q-theboyz-sangyeon.webp",
+  "더보이즈/제이콥": "photos/Q-theboyz-jacob.webp",
+  "더보이즈/케빈": "photos/Q-theboyz-kevin.webp",
+  "더보이즈/큐": "photos/Q-theboyz-q.webp",
+  "더보이즈/에릭": "photos/Q-theboyz-eric.webp",
 };
