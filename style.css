@@ -134,3 +134,5 @@ footer details { overflow-wrap:anywhere; }
 .guide p { margin: 0; font-size: 14px; }
 .guide ul { margin: 8px 0 0; padding-left: 20px; font-size: 14px; }
 .guide li { margin: 4px 0; }
+.credits li { overflow-wrap: anywhere; }
+.credits a, .brand a { color: var(--accent-strong); }

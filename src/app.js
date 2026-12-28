@@ -5,6 +5,7 @@ import {
 import { checkSinsal } from './sinsal.js';
 import { compatibility } from './match.js';
 import { IDOLS, KINDS } from './idols.js';
+import { portraits } from './portraits.js';
 import { drawCard, cardText } from './share.js';
 
 const $ = (id) => document.getElementById(id);
@@ -87,19 +88,6 @@ function renderSinsal(saju) {
 const copula = (word) => (((word.charCodeAt(word.length - 1) - 0xac00) % 28) ? '이에요' : '예요');
 const MAX_CHIPS = 12;
 
-const portraits = {
-  "NCT WISH/시온": "photos/시온.webp",
-  "NCT WISH/리쿠": "photos/리쿠.webp",
-  "NCT WISH/유우시": "photos/유우시.webp",
-  "NCT WISH/재희": "photos/재희.webp",
-  "NCT WISH/료": "photos/료.webp",
-  "NCT WISH/사쿠야": "photos/사쿠야.webp",
-  "세븐틴/원우": "photos/원우.webp",
-  "마마무/화사": "photos/화사.webp",
-  "오마이걸/효정": "photos/효정.webp",
-  "엔믹스/규진": "photos/규진.webp",
-  "투어스/영재": "photos/영재.webp"
-};
 function portrait(i, fallback = false) {
   const src = portraits[i.group + '/' + i.name];
   if (!src && !fallback) return null;
