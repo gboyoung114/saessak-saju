@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="description" content="생년월일만 넣으면 내 사주에 백호살·도화살·역마살이 있는지, 나와 같은 일주인 아이돌은 누구인지, 최애와 궁합은 어떤지 바로 확인해요.">
+  <meta property="og:title" content="새싹사주 | 나랑 제일 잘 맞는 아이돌 찾기 · 무료 사주 궁합">
+  <meta property="og:description" content="내 사주에 무슨 살이 있을까? 나와 같은 일주 아이돌은? 최애와 궁합은?">
+  <meta property="og:image" content="https://saessak-saju.vercel.app/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="새싹사주 - 나랑 제일 잘 맞는 아이돌은?">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="canonical" href="https://saessak-saju.vercel.app/">
+  <meta property="og:url" content="https://saessak-saju.vercel.app/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="새싹사주">
+  <meta property="og:locale" content="ko_KR">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "name": "새싹사주", "url": "https://saessak-saju.vercel.app/", "inLanguage": "ko"}, {"@type": "WebApplication", "name": "새싹사주", "url": "https://saessak-saju.vercel.app/", "description": "생년월일로 보는 무료 사주 살 체크와 아이돌 궁합", "applicationCategory": "EntertainmentApplication", "operatingSystem": "Any", "inLanguage": "ko", "image": "https://saessak-saju.vercel.app/og.png", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW"}}]}</script>
+  <title>새싹사주 | 나랑 제일 잘 맞는 아이돌 찾기 · 무료 사주 궁합</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <p class="brand">🌱 새싹사주</p>
+    <h1>나랑 제일 잘 맞는 아이돌은?</h1>
+    <p class="lead">생년월일로 아이돌 궁합 순위를 확인해 보세요. 나와 같은 일주인 아이돌과 도화살·역마살도 무료로 볼 수 있어요.</p>
+  </header>
+
+  <main>
+    <form id="form" class="card" novalidate>
+      <label class="field">
+        <span>생년월일 (양력)</span>
+        <input type="date" id="birth" min="1930-01-01" max="2030-12-31" required>
+      </label>
+      <label class="field">
+        <span>태어난 시간 <em>선택</em></span>
+        <input type="time" id="time">
+      </label>
+      <p class="hint">시간을 모르면 비워 두세요. 연·월·일 세 기둥으로 봐요. 입력한 정보는 어디에도 저장되거나 전송되지 않아요.</p>
+      <p class="error" id="formError" hidden></p>
+      <button type="submit" class="primary">내 사주 보기</button>
+    </form>
+
+    <div id="result" hidden>
+      <section class="card">
+        <h2 id="dayTitle"></h2>
+        <p class="sub" id="daySub"></p>
+        <div class="pillars" id="pillars"></div>
+        <ul class="warnings" id="warnings"></ul>
+        <h3>오행 분포</h3>
+        <div class="elements" id="elements"></div>
+        <p class="hint" id="elementNote"></p>
+      </section>
+
+      <section class="card">
+        <h2>살 체크</h2>
+        <p class="sub" id="sinsalSummary"></p>
+        <div class="sinsal" id="sinsal"></div>
+      </section>
+
+      <section class="card">
+        <h2>나와 닮은 아이돌</h2>
+        <div id="twins"></div>
+      </section>
+
+      <section class="card">
+        <h2>나랑 제일 잘 맞는 아이돌</h2>
+        <div class="tabs three" id="cardKind" role="group" aria-label="잘 맞는 아이돌 범위"></div>
+        <div id="leaders" aria-live="polite"></div>
+        <h3>결과 카드</h3>
+        <p class="sub">생일은 카드에 들어가지 않아요.</p>
+        <canvas id="shareCard" class="sharecard" role="img"></canvas>
+        <div class="row">
+          <button type="button" class="primary" id="saveCard">이미지로 저장</button>
+          <button type="button" class="secondary" id="shareBtn" hidden>공유하기</button>
+        </div>
+        <p class="hint" id="shareNote" hidden></p>
+      </section>
+
+      <section class="card">
+        <h2>최애랑 궁합 보기</h2>
+        <p class="sub">분류를 고르거나 이름·그룹으로 찾아보세요.</p>
+        <div class="tabs" id="kindTabs" role="group" aria-label="분류"></div>
+        <label class="field">
+          <span>최애 찾기</span>
+          <input type="search" id="idolSearch" placeholder="이름이나 그룹 (예: 원영, 라이즈)" autocomplete="off">
+        </label>
+        <div class="picker" id="idolList" role="group" aria-label="최애 고르기"></div>
+        <div id="match" aria-live="polite"></div>
+      </section>
+    </div>
+
+    <section class="card guide">
+      <h2>아이돌 사주 궁합은 이렇게 봐요</h2>
+      <p>생년월일로 연주·월주·일주 세 기둥을 뽑고, 나와 최애의 일주를 비교해요.</p>
+      <ul>
+        <li><strong>일간</strong>: 태어난 날의 윗글자끼리 합·상생·상극인지 봐요.</li>
+        <li><strong>일지</strong>: 태어난 날의 아랫글자끼리 육합·반합·충·원진인지 봐요.</li>
+        <li><strong>십성</strong>: 최애의 일간이 나에게 어떤 의미인지 봐요.</li>
+      </ul>
+      <h2>사주에서 확인하는 살과 귀인</h2>
+      <ul>
+        <li><strong>백호살</strong>: 강하게 뭉친 기운. 추진력과 결단력으로 읽어요.</li>
+        <li><strong>괴강살</strong>: 기준이 뚜렷한 리더의 기운이에요.</li>
+        <li><strong>도화살</strong>: 시선을 끌고 사람을 모으는 매력이에요.</li>
+        <li><strong>홍염살</strong>: 분위기로 기억되는, 여운이 남는 끌림이에요.</li>
+        <li><strong>화개살</strong>: 혼자 파고드는 예술과 몰입의 기운이에요.</li>
+        <li><strong>역마살</strong>: 이동과 새로운 무대에서 풀리는 기운이에요.</li>
+        <li><strong>현침살</strong>: 예리한 관찰력과 표현력이에요.</li>
+        <li><strong>천을귀인</strong>: 어려울 때 도와주는 사람이 나타난다는 길한 별이에요.</li>
+      </ul>
+      <h2>자주 묻는 질문</h2>
+      <h3>태어난 시간을 몰라도 되나요?</h3>
+      <p>네. 비워 두면 연·월·일 세 기둥으로 봐요.</p>
+      <h3>음력 생일도 넣을 수 있나요?</h3>
+      <p>양력만 지원해요. 음력 생일은 양력으로 바꿔서 넣어 주세요.</p>
+      <h3>입력한 생일이 저장되나요?</h3>
+      <p>아니요. 계산은 브라우저 안에서만 하고, 어디에도 저장하거나 전송하지 않아요.</p>
+    </section>
+  </main>
+
+  <footer>
+    <p>사주는 재미로만 봐 주세요. 아이돌은 태어난 시간이 공개되지 않아 양력 생년월일 기준 세 기둥으로 봤어요.</p>
+    <p><a href="https://www.youtube.com/channel/UCdxNRJh-RUYbjetR-lJrlgA" target="_blank" rel="noopener">유튜브 새싹사주에서 아이돌 사주 더 보기</a></p>
+    <details><summary>프로필 사진 출처</summary>Wikimedia Commons 원본에서 얼굴 부분을 잘라 크기를 조정했습니다. 변경본에도 각 원본과 같은 라이선스를 적용합니다.
+    <p><a href="https://commons.wikimedia.org/wiki/File:KCon_2017_LA_Seventeen_(Wonwoo).jpg">KCon 2017 LA Seventeen (Wonwoo)</a> — Han Cinema · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a></p>
+    <p><a href="https://commons.wikimedia.org/wiki/File:Mamamoo_화사_(Hwasa)_191116_V_HEARTBEAT_AWARDS.jpg">Mamamoo 화사 (Hwasa) 191116 V HEARTBEAT AWARDS</a> — open!sesame · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+    <p><a href="https://commons.wikimedia.org/wiki/File:220618_오마이걸_효정.jpg">220618 오마이걸 효정</a> — 티비텐 · <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a></p>
+    <p><a href="https://commons.wikimedia.org/wiki/File:2025.1.23_규진_NMIXX_KYUJIN_(cropped).png">2025.1.23 규진 NMIXX KYUJIN (cropped).png</a> — Marie Claire Korea · <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a></p>
+    <p><a href="https://commons.wikimedia.org/wiki/File:YOUNGJAE_of_TWS_at_Music_Bank_20240202.png">YOUNGJAE of TWS at Music Bank 20240202.png</a> — tenasia · <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a></p>
+    <p><a href="https://commons.wikimedia.org/wiki/File:2026_NCT_WISH_fansigning_01.jpg">NCT WISH 01</a> · <a href="https://commons.wikimedia.org/wiki/File:2026_NCT_WISH_fansigning_02.jpg">NCT WISH 02</a> · <a href="https://commons.wikimedia.org/wiki/File:2026_NCT_WISH_fansigning_03.jpg">NCT WISH 03</a> · <a href="https://commons.wikimedia.org/wiki/File:2026_NCT_WISH_fansigning_05.jpg">NCT WISH 05</a> — numbuzin · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p></details>
+  </footer>
+
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>
