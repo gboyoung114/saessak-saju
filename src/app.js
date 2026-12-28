@@ -192,6 +192,43 @@ function initPicker() {
   renderPicker();
 }
 
+// 고른 사람의 궁합 풀이로 이동한다.
+function showMatch(i) {
+  pickedId = i.id;
+  query = $('idolSearch').value = i.name;
+  renderPicker();
+  renderMatch();
+  $('match').scrollIntoView({ block: 'center', behavior: 'smooth' });
+}
+
+// 여돌·남돌 TOP 1. 동점이면 사진이 있는 사람, 그다음 등록 순서로 한 명을 대표로 보여 준다.
+const TOP1 = [
+  { key: 'f-idol', label: '여돌 TOP 1' },
+  { key: 'm-idol', label: '남돌 TOP 1' },
+];
+
+function renderTop1() {
+  if (!me) return;
+  $('top1').replaceChildren(...TOP1.map((t) => {
+    const ranked = idols.filter((i) => i.kind === t.key).map((i) => ({ ...i, r: compatibility(me, i.saju) }));
+    const max = Math.max(...ranked.map((i) => i.r.score));
+    const tied = ranked.filter((i) => i.r.score === max);
+    const i = tied.find((x) => portraits[x.group + '/' + x.name]) || tied[0];
+    const btn = h('button', { type: 'button', class: 'top1card' },
+      h('span', { class: 'rank' }, t.label),
+      portrait(i, true),
+      h('strong', {}, i.name),
+      h('small', {}, i.group),
+      h('b', {}, `${i.r.score}점`),
+      h('span', { class: 'verdict' }, i.r.verdict),
+      tied.length > 1 ? h('span', { class: 'tie' }, `공동 1위 ${tied.length}명`) : null,
+    );
+    btn.setAttribute('aria-label', `${t.label}: ${i.group} ${i.name}, ${i.r.score}점, ${i.r.verdict}. 궁합 풀이 보기`);
+    btn.addEventListener('click', () => showMatch(i));
+    return btn;
+  }));
+}
+
 // 결과 카드: 같은 일주 아이돌과 궁합 점수 상위 3명을 넣는다. 범위는 전체·여자·남자 아이돌 중에서 고른다.
 const CARD_KINDS = [
   { key: 'all', label: '전체', text: '아이돌', test: (i) => i.kind.endsWith('idol') },
@@ -222,14 +259,7 @@ function renderCard() {
     const btn = h('button', { type: 'button', class: 'leader' }, portrait(i, true),
       h('span', {}, h('small', {}, i.group), h('strong', {}, i.name)),
       h('b', {}, i.score + '점 ›'));
-    btn.addEventListener('click', () => {
-      pickedId = i.id;
-      query = $('idolSearch').value = i.name;
-      renderTabs();
-      renderPicker();
-      renderMatch();
-      $('match').scrollIntoView({ block: 'center', behavior: 'smooth' });
-    });
+    btn.addEventListener('click', () => showMatch(i));
     return btn;
   };
   $('leaders').replaceChildren(
@@ -308,6 +338,7 @@ $('form').addEventListener('submit', (e) => {
   const has = renderSinsal(me);
   renderTwins(me, has);
   cardHas = has;
+  renderTop1();
   renderCard();
   renderMatch();
   $('result').hidden = false;
