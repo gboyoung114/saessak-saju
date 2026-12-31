@@ -1,5 +1,5 @@
 // 결과 카드: 캔버스에 그려서 이미지로 저장·공유한다. 생일은 카드에 넣지 않는다.
-// 사진·로고 없이 글자만 쓴다.
+// TOP 1 사진은 저작자·라이선스를 사진 아래에 함께 적는다.
 import { STEMS, BRANCHES, stemElement, branchElement } from './saju.js';
 
 export const CARD_W = 1080;
@@ -24,13 +24,13 @@ function fitText(ctx, text, x, y, maxWidth, size, weight = 400) {
   do {
     ctx.font = `${weight} ${s}px ${FONT}`;
     s -= 2;
-  } while (ctx.measureText(text).width > maxWidth && s > 20);
+  } while (ctx.measureText(text).width > maxWidth && s > 14);
   ctx.fillText(text, x, y);
 }
 
 /**
  * @param {HTMLCanvasElement} canvas
- * @param {{saju: object, sinsal: string[], twins: string[], top1: {label:string, name:string, group:string, score:number}[]}} data
+ * @param {{saju: object, sinsal: string[], twins: string[], top1: {label:string, name:string, group:string, score:number, img?:HTMLImageElement, credit?:string}[]}} data
  */
 export function drawCard(canvas, data) {
   canvas.width = CARD_W;
@@ -94,24 +94,57 @@ export function drawCard(canvas, data) {
   y += 80;
   const gap = 24;
   const boxW = (CARD_W - 240 - gap) / 2;
-  const boxH = Math.min(330, CARD_H - 150 - y);
+  const boxH = 262;
+  const R = 54;
   top1.forEach((b, n) => {
     const left = 120 + n * (boxW + gap);
     const mid = left + boxW / 2;
-    const row = boxH / 4.4;
     ctx.fillStyle = C.soft;
     roundRect(ctx, left, y, boxW, boxH, 28);
     ctx.fill();
     ctx.fillStyle = C.accent;
-    ctx.font = `700 32px ${FONT}`;
-    ctx.fillText(b.label, mid, y + row * 0.9);
+    ctx.font = `700 30px ${FONT}`;
+    ctx.fillText(b.label, mid, y + 44);
+
+    // 사진(없으면 이름 첫 글자)
+    const px = left + 28 + R;
+    const py = y + 116;
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(px, py, R, 0, Math.PI * 2);
+    ctx.closePath();
+    ctx.fillStyle = C.card;
+    ctx.fill();
+    ctx.clip();
+    if (b.img) {
+      ctx.drawImage(b.img, px - R, py - R, R * 2, R * 2);
+    } else {
+      ctx.fillStyle = C.accent;
+      ctx.font = `700 48px ${FONT}`;
+      ctx.fillText(b.name[0], px, py + 17);
+    }
+    ctx.restore();
+    ctx.strokeStyle = C.accent;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(px, py, R, 0, Math.PI * 2);
+    ctx.stroke();
+
+    const tx = px + R + 20;
+    const tw = left + boxW - 20 - tx;
+    ctx.textAlign = 'left';
     ctx.fillStyle = C.text;
-    fitText(ctx, b.name, mid, y + row * 2, boxW - 40, 64, 800);
+    fitText(ctx, b.name, tx, y + 112, tw, 50, 800);
     ctx.fillStyle = C.muted;
-    fitText(ctx, b.group, mid, y + row * 2.75, boxW - 40, 32, 500);
+    fitText(ctx, b.group, tx, y + 152, tw, 30, 500);
+    ctx.textAlign = 'center';
     ctx.fillStyle = C.accent;
-    ctx.font = `800 60px ${FONT}`;
-    ctx.fillText(`${b.score}점`, mid, y + row * 3.95);
+    ctx.font = `800 52px ${FONT}`;
+    ctx.fillText(`${b.score}점`, mid, y + (b.img && b.credit ? 218 : 228));
+    if (b.img && b.credit) {
+      ctx.fillStyle = C.muted;
+      fitText(ctx, `사진: ${b.credit}`, mid, y + 248, boxW - 28, 22, 500);
+    }
   });
 
   ctx.fillStyle = C.muted;

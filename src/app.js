@@ -6,6 +6,7 @@ import { checkSinsal } from './sinsal.js';
 import { compatibility } from './match.js';
 import { IDOLS, KINDS } from './idols.js';
 import { portraits } from './portraits.js';
+import { photoCredits } from './photo-credits.js';
 import { drawCard, cardText } from './share.js';
 
 const $ = (id) => document.getElementById(id);
@@ -275,14 +276,30 @@ function renderCard() {
     sinsal: cardHas.map((s) => s.name),
     twins: idols.filter((i) => i.saju.day.idx === me.day.idx).map((i) => i.name),
     top1: TOP1.map((t) => {
-      const { i, tied } = top1Of(t);
-      return { label: t.label, name: i.name, group: i.group, score: i.r.score, tied: tied.length };
+      const { i } = top1Of(t);
+      const key = i.group + '/' + i.name;
+      return { label: t.label, name: i.name, group: i.group, score: i.r.score, src: portraits[key], credit: photoCredits[key] };
     }),
   };
   drawCard($('shareCard'), data);
   $('shareCard').setAttribute('aria-label', cardText(data));
   $('shareNote').hidden = true;
+  // 사진은 다 불러온 뒤에 다시 그린다. 출처를 적을 수 없는 사진은 넣지 않는다.
+  const turn = ++cardTurn;
+  Promise.all(data.top1.map((b) => (b.src && b.credit ? loadImage(b.src) : null))).then((imgs) => {
+    if (turn !== cardTurn || !imgs.some(Boolean)) return;
+    data.top1.forEach((b, n) => { b.img = imgs[n]; });
+    drawCard($('shareCard'), data);
+  });
 }
+
+let cardTurn = 0;
+const loadImage = (src) => new Promise((resolve) => {
+  const img = new Image();
+  img.onload = () => resolve(img);
+  img.onerror = () => resolve(null);
+  img.src = src;
+});
 
 const cardBlob = () => new Promise((resolve) => $('shareCard').toBlob(resolve, 'image/png'));
 const cardFile = async () => new File([await cardBlob()], '새싹사주-결과.png', { type: 'image/png' });
