@@ -30,13 +30,13 @@ function fitText(ctx, text, x, y, maxWidth, size, weight = 400) {
 
 /**
  * @param {HTMLCanvasElement} canvas
- * @param {{saju: object, sinsal: string[], twins: string[], bestLabel: string, best: {name:string, group:string, score:number}[]}} data
+ * @param {{saju: object, sinsal: string[], twins: string[], top1: {label:string, name:string, group:string, score:number}[]}} data
  */
 export function drawCard(canvas, data) {
   canvas.width = CARD_W;
   canvas.height = CARD_H;
   const ctx = canvas.getContext('2d');
-  const { saju, sinsal, twins, best } = data;
+  const { saju, sinsal, twins, top1 } = data;
   const cx = CARD_W / 2;
 
   ctx.fillStyle = C.bg;
@@ -87,33 +87,31 @@ export function drawCard(canvas, data) {
     y += 160;
   }
 
-  // 잘 맞는 아이돌
+  // 잘 맞는 아이돌: 여돌·남돌 TOP 1을 나란히
   ctx.fillStyle = C.accent;
   ctx.font = `700 40px ${FONT}`;
-  ctx.fillText(`나랑 제일 잘 맞는 ${data.bestLabel}은`, cx, y + 48);
-  y += 76;
-  best.slice(0, 3).forEach((b, n) => {
-    const top = y + n * 96;
-    ctx.strokeStyle = C.line;
-    ctx.lineWidth = 3;
-    roundRect(ctx, 120, top, CARD_W - 240, 84, 24);
-    ctx.stroke();
-    ctx.textAlign = 'left';
+  ctx.fillText('나랑 제일 잘 맞는 아이돌은', cx, y + 48);
+  y += 80;
+  const gap = 24;
+  const boxW = (CARD_W - 240 - gap) / 2;
+  const boxH = Math.min(330, CARD_H - 150 - y);
+  top1.forEach((b, n) => {
+    const left = 120 + n * (boxW + gap);
+    const mid = left + boxW / 2;
+    const row = boxH / 4.4;
+    ctx.fillStyle = C.soft;
+    roundRect(ctx, left, y, boxW, boxH, 28);
+    ctx.fill();
     ctx.fillStyle = C.accent;
-    ctx.font = `800 40px ${FONT}`;
-    ctx.fillText(String(best.findIndex(item => item.score === b.score) + 1), 156, top + 57);
+    ctx.font = `700 32px ${FONT}`;
+    ctx.fillText(b.label, mid, y + row * 0.9);
     ctx.fillStyle = C.text;
-    ctx.font = `700 44px ${FONT}`;
-    ctx.fillText(b.name, 210, top + 58);
-    const nameW = ctx.measureText(b.name).width;
+    fitText(ctx, b.name, mid, y + row * 2, boxW - 40, 64, 800);
     ctx.fillStyle = C.muted;
-    ctx.font = `500 30px ${FONT}`;
-    ctx.fillText(b.group, 210 + nameW + 16, top + 56);
-    ctx.textAlign = 'right';
+    fitText(ctx, b.group, mid, y + row * 2.75, boxW - 40, 32, 500);
     ctx.fillStyle = C.accent;
-    ctx.font = `800 44px ${FONT}`;
-    ctx.fillText(`${b.score}점`, CARD_W - 156, top + 58);
-    ctx.textAlign = 'center';
+    ctx.font = `800 60px ${FONT}`;
+    ctx.fillText(`${b.score}점`, mid, y + row * 3.95);
   });
 
   ctx.fillStyle = C.muted;
@@ -123,10 +121,10 @@ export function drawCard(canvas, data) {
 
 /** 카드에 들어갈 글을 한 줄로. 이미지 대체 텍스트와 공유 문구에 쓴다. */
 export function cardText(data) {
-  const { saju, sinsal, twins, best } = data;
+  const { saju, sinsal, twins, top1 } = data;
   const parts = [`나는 ${saju.day.ko}일주(${saju.day.hanja})`];
   if (sinsal.length) parts.push(sinsal.join(', '));
   if (twins.length) parts.push(`같은 일주: ${twins.slice(0, 4).join(', ')}`);
-  if (best.length) parts.push(`나랑 제일 잘 맞는 ${data.bestLabel}: ${best.slice(0, 3).map((b) => `${b.name} ${b.score}점`).join(', ')}`);
+  parts.push(`나랑 제일 잘 맞는 아이돌: ${top1.map((b) => `${b.label} ${b.name} ${b.score}점`).join(', ')}`);
   return parts.join(' · ');
 }

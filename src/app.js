@@ -207,13 +207,17 @@ const TOP1 = [
   { key: 'm-idol', label: '남돌 TOP 1' },
 ];
 
+function top1Of(t) {
+  const ranked = idols.filter((i) => i.kind === t.key).map((i) => ({ ...i, r: compatibility(me, i.saju) }));
+  const max = Math.max(...ranked.map((i) => i.r.score));
+  const tied = ranked.filter((i) => i.r.score === max);
+  return { i: tied.find((x) => portraits[x.group + '/' + x.name]) || tied[0], tied };
+}
+
 function renderTop1() {
   if (!me) return;
   $('top1').replaceChildren(...TOP1.map((t) => {
-    const ranked = idols.filter((i) => i.kind === t.key).map((i) => ({ ...i, r: compatibility(me, i.saju) }));
-    const max = Math.max(...ranked.map((i) => i.r.score));
-    const tied = ranked.filter((i) => i.r.score === max);
-    const i = tied.find((x) => portraits[x.group + '/' + x.name]) || tied[0];
+    const { i, tied } = top1Of(t);
     const btn = h('button', { type: 'button', class: 'top1card' },
       h('span', { class: 'rank' }, t.label),
       portrait(i, true),
@@ -229,7 +233,7 @@ function renderTop1() {
   }));
 }
 
-// 결과 카드: 같은 일주 아이돌과 궁합 점수 상위 3명을 넣는다. 범위는 전체·여자·남자 아이돌 중에서 고른다.
+// 순위 더 보기: 범위를 전체·여자·남자 아이돌 중에서 고른다. 결과 카드에는 같은 일주 아이돌과 여돌·남돌 TOP 1을 넣는다.
 const CARD_KINDS = [
   { key: 'all', label: '전체', text: '아이돌', test: (i) => i.kind.endsWith('idol') },
   { key: 'f', label: '여자 아이돌', text: '여자 아이돌', test: (i) => i.kind === 'f-idol' },
@@ -253,7 +257,6 @@ function renderCard() {
   const ranked = idols.filter(range.test)
     .map((i) => ({ ...i, score: compatibility(me, i.saju).score }))
     .sort((a, b) => b.score - a.score);
-  const best = ranked.slice(0, 3);
   const winners = ranked.filter(i => i.score === ranked[0].score);
   const leader = i => {
     const btn = h('button', { type: 'button', class: 'leader' }, portrait(i, true),
@@ -271,8 +274,10 @@ function renderCard() {
     saju: me,
     sinsal: cardHas.map((s) => s.name),
     twins: idols.filter((i) => i.saju.day.idx === me.day.idx).map((i) => i.name),
-    bestLabel: range.text,
-    best,
+    top1: TOP1.map((t) => {
+      const { i, tied } = top1Of(t);
+      return { label: t.label, name: i.name, group: i.group, score: i.r.score, tied: tied.length };
+    }),
   };
   drawCard($('shareCard'), data);
   $('shareCard').setAttribute('aria-label', cardText(data));
